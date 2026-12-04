@@ -8,6 +8,12 @@ from db import get_run_report, list_recent_runs
 import streamlit as st
 from verifier import verify_uploaded_file
 
+st.caption(
+    "Upload a Python .zip project or .py file (up to 25 MB; max 50 files / 10"
+    " MB unzipped) to check for problems, run automatic checks, and see if"
+    " your program runs safely."
+)
+
 MAX_UPLOAD_MB = 25
 
 st.set_page_config(page_title="AI Code & Runtime Verifier", layout="wide")
