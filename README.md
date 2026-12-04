@@ -11,6 +11,7 @@ I built this tool to quickly catch bugs, security issues, and runtime crashes in
 - **Handles incomplete uploads:** If you upload a single `.py` file that imports a missing local module, it detects that and skips broken runtime/test steps instead of throwing false errors.
 - **Protects against bad archives:** Blocks Zip-Slip path traversals, symlinks, and oversized zip extractions.
 - **Tracks session history:** Saves each run in a local SQLite database scoped to the current browser session.
+- **Upload & archive limits:** Accepts `.py` or `.zip` uploads up to **25 MB** (with `.zip` projects capped at **50 files** and **10 MB** extracted) and blocks unsafe paths or symlinks.
 
 ## How It Works
 1. Upload a `.py` file or `.zip` project (or click **Try Sample Project** in the UI).
