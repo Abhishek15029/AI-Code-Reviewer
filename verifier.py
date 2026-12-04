@@ -198,7 +198,10 @@ def run_groq_review_and_testgen(
     return {
         "issues": [],
         "pytest_code": "",
-        "warning": "GROQ_API_KEY missing",
+        "ai_notice": (
+            "AI code review and test generation are unavailable because"
+            " GROQ_API_KEY is not configured."
+        ),
     }
 
   code_bundle = []
@@ -250,10 +253,30 @@ Code files:
     raw_json = res.choices[0].message.content or "{}"
     parsed = json.loads(raw_json)
   except Exception as exc:
+    err_msg = str(exc).lower()
+    if (
+        "429" in err_msg
+        or "rate limit" in err_msg
+        or "rate_limit" in err_msg
+        or "quota" in err_msg
+        or "tokens per day" in err_msg
+        or "requests per day" in err_msg
+    ):
+      return {
+          "issues": [],
+          "pytest_code": "",
+          "ai_notice": (
+              "AI review limit reached for now. Please try again after some"
+              " time. Static and runtime checks still ran below."
+          ),
+      }
     return {
         "issues": [],
         "pytest_code": "",
-        "warning": f"AI review skipped due to response error: {exc}",
+        "ai_notice": (
+            "AI review could not complete right now. Please try again later."
+            " Static and runtime checks still ran below."
+        ),
     }
 
   pytest_code = parsed.get("pytest_code", "")
@@ -269,6 +292,7 @@ Code files:
     )
     parsed["pytest_code"] = pytest_code
 
+  parsed["ai_notice"] = ""
   return parsed
 
 
@@ -436,6 +460,7 @@ def verify_uploaded_file(
         "overall_status": overall,
         "files_scanned": py_files,
         "missing_local_files": missing_local_files,
+        "ai_notice": ai_result.get("ai_notice", ""),
         "code_issues": all_issues,
         "generated_pytest_code": ai_result.get("pytest_code", ""),
         "automated_tests": exec_results["automated_tests"],

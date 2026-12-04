@@ -158,6 +158,7 @@ if report:
   runtime_status = runtime_info.get("status", "N/A")
   issues = report.get("code_issues", [])
   missing_files = report.get("missing_local_files", [])
+  ai_notice = report.get("ai_notice", "")
 
   st.subheader("Summary")
   if overall == "PASSED":
@@ -180,6 +181,9 @@ if report:
           "Some checks did not pass. Open the details below to see what"
           " happened."
       )
+
+  if ai_notice:
+    st.warning(ai_notice)
 
   if missing_files:
     st.info(
